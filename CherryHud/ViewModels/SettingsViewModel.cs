@@ -994,7 +994,35 @@ public partial class SettingsViewModel : ViewModelBase
         }
         catch
         {
+            // Ignore
+        }
+
+        try
+        {
             Process.Start("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
+        }
+        catch
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "open",
+                    Arguments = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+                try
+                {
+                    Process.Start("open", "-b com.apple.systempreferences");
+                }
+                catch
+                {
+                    // Fallback ignore
+                }
+            }
         }
     }
 

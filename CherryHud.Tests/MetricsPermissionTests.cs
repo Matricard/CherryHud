@@ -16,7 +16,8 @@ public class MetricsPermissionTests
         public FpsData GetFpsData() => new(0, 0, 0, "Test", HasPermission, 0, 0, 100, false, false, 0);
         public int GetThermalState() => 0;
         public (bool HasPermission, double Fps, double CurrentFrametimeMs, double PeakFrametimeMs) GetFrametimeSample() => (HasPermission, 0, 0, 0);
-        public void RequestPermission() { }
+        public bool RequestPermissionCalled { get; set; } = false;
+        public void RequestPermission() => RequestPermissionCalled = true;
         public void CheckPermission() { }
     }
 
@@ -150,5 +151,17 @@ public class MetricsPermissionTests
         vm.ShowGraph = true;
         Assert.False(vm.IsPermissionAlertVisible);
         Assert.True(settings.Current.ShowGraph);
+    }
+
+    [Fact]
+    public void OpenSystemSettings_RequestsPermissionAndDoesNotThrow()
+    {
+        var fps = new TestFpsService { HasPermission = false };
+        var settings = new TestSettingsService();
+        var vm = new SettingsViewModel(settings, null, fps);
+
+        var exception = Record.Exception(() => vm.OpenSystemSettings());
+        Assert.Null(exception);
+        Assert.True(fps.RequestPermissionCalled);
     }
 }

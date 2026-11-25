@@ -1690,7 +1690,11 @@ void FpsMonitor_ShowAboutWindow(void *windowPtr, const char *iconPathUtf8) {
         }
 
         // 2. Bring application forward over all other windows
-        [[NSRunningApplication currentApplication] activateWithOptions:0];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        [NSApp activateIgnoringOtherApps:YES];
+        [[NSRunningApplication currentApplication] activateWithOptions:NSApplicationActivateIgnoringOtherApps];
+#pragma clang diagnostic pop
     });
 }
 

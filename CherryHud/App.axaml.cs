@@ -280,36 +280,47 @@ public partial class App : Application
 
     private void Settings_OnClick(object? sender, EventArgs e)
     {
-        if (_settingsWindow != null)
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            if (_settingsWindow.WindowState == WindowState.Minimized)
+            if (_settingsWindow != null)
             {
-                _settingsWindow.WindowState = WindowState.Normal;
+                if (_settingsWindow.WindowState == WindowState.Minimized)
+                {
+                    _settingsWindow.WindowState = WindowState.Normal;
+                }
+                if (!_settingsWindow.IsVisible)
+                {
+                    _settingsWindow.Show();
+                }
+                var handle = _settingsWindow.TryGetPlatformHandle()?.Handle;
+                string iconPath = FpsService.EnsureIconPath();
+                FpsService.ShowAboutWindow(handle ?? IntPtr.Zero, iconPath);
+                _settingsWindow.Activate();
+                _settingsWindow.Topmost = true;
+                _settingsWindow.Topmost = false;
+                return;
             }
-            var handle = _settingsWindow.TryGetPlatformHandle()?.Handle;
-            string iconPath = FpsService.EnsureIconPath();
-            FpsService.ShowAboutWindow(handle ?? IntPtr.Zero, iconPath);
+
+            MainWindowViewModel? mainVm = null;
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow?.DataContext is MainWindowViewModel vm)
+            {
+                mainVm = vm;
+            }
+
+            var settingsService = mainVm?.SettingsService ?? new SettingsService();
+            var fpsService = new FpsService();
+            var settingsVm = new SettingsViewModel(settingsService, mainVm, fpsService);
+
+            _settingsWindow = new SettingsWindow
+            {
+                DataContext = settingsVm
+            };
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Show();
             _settingsWindow.Activate();
-            return;
-        }
-
-        MainWindowViewModel? mainVm = null;
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow?.DataContext is MainWindowViewModel vm)
-        {
-            mainVm = vm;
-        }
-
-        var settingsService = mainVm?.SettingsService ?? new SettingsService();
-        var fpsService = new FpsService();
-        var settingsVm = new SettingsViewModel(settingsService, mainVm, fpsService);
-
-        _settingsWindow = new SettingsWindow
-        {
-            DataContext = settingsVm
-        };
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-        _settingsWindow.Show();
-        _settingsWindow.Activate();
+            _settingsWindow.Topmost = true;
+            _settingsWindow.Topmost = false;
+        });
     }
 
     private UpdateWindow? _updateWindow;
