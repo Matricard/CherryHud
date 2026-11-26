@@ -937,6 +937,15 @@ void FpsMonitor_RequestPermission(void) {
     });
 }
 
+void FpsMonitor_OpenScreenCaptureSettings(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSURL *url = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"];
+        if (url) {
+            [[NSWorkspace sharedWorkspace] openURL:url];
+        }
+    });
+}
+
 void FpsMonitor_Start(void) {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{

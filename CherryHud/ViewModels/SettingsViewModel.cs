@@ -999,28 +999,44 @@ public partial class SettingsViewModel : ViewModelBase
 
         try
         {
-            Process.Start("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
+            FpsService.OpenScreenCaptureSettings();
+        }
+        catch
+        {
+            // Ignore
+        }
+
+        try
+        {
+            Process.Start("/usr/bin/open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
         }
         catch
         {
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "open",
-                    Arguments = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-                    UseShellExecute = true
-                });
+                Process.Start("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
             }
             catch
             {
                 try
                 {
-                    Process.Start("open", "-b com.apple.systempreferences");
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "open",
+                        Arguments = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+                        UseShellExecute = true
+                    });
                 }
                 catch
                 {
-                    // Fallback ignore
+                    try
+                    {
+                        Process.Start("open", "-b com.apple.systempreferences");
+                    }
+                    catch
+                    {
+                        // Fallback ignore
+                    }
                 }
             }
         }

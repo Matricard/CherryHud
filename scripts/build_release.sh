@@ -59,7 +59,17 @@ mkdir -p "$DIST_DIR"
 
 # 2. Build Native Universal Library
 echo "⚙️  Compiling native libfpsmonitor.dylib (universal arm64 + x86_64)..."
-clang -dynamiclib -O3 -arch arm64 -arch x86_64 \
+CLANG_CMD="clang"
+SYSROOT_FLAGS=()
+if [[ -x "/Library/Developer/CommandLineTools/usr/bin/clang" ]]; then
+    CLANG_CMD="/Library/Developer/CommandLineTools/usr/bin/clang"
+    if [[ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk" ]]; then
+        SYSROOT_FLAGS=("-isysroot" "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk")
+    fi
+fi
+
+"$CLANG_CMD" -dynamiclib -O3 -arch arm64 -arch x86_64 \
+    "${SYSROOT_FLAGS[@]}" \
     -framework Foundation \
     -framework AppKit \
     -framework ScreenCaptureKit \
@@ -174,9 +184,8 @@ rm -rf "$DMG_STAGING"
 mkdir -p "$DMG_STAGING/.background"
 
 # Generate background image
-if command -v swift &>/dev/null && [[ -f "$SCRIPT_DIR/generate_dmg_background.swift" ]]; then
-    echo "🎨 Rendering custom dark installer background..."
-    swift "$SCRIPT_DIR/generate_dmg_background.swift" "$DMG_STAGING/.background/background.png" "$REPO_ROOT/CherryHud/Assets/logo.png" || true
+if [[ -f "$SCRIPT_DIR/dmg_background.png" ]]; then
+    cp "$SCRIPT_DIR/dmg_background.png" "$DMG_STAGING/.background/background.png"
 fi
 
 # Copy app bundle & Applications symlink
@@ -218,8 +227,8 @@ if [[ -n "$MOUNT_DIR" && -d "$MOUNT_DIR" ]]; then
     # Set custom volume icon
     if [[ -f "$REPO_ROOT/CherryHud/Assets/CherryHud.icns" ]]; then
         cp "$REPO_ROOT/CherryHud/Assets/CherryHud.icns" "$MOUNT_DIR/.VolumeIcon.icns"
-        if command -v SetFile &>/dev/null; then
-            SetFile -a C "$MOUNT_DIR" || true
+        if [[ -x "/Library/Developer/CommandLineTools/usr/bin/SetFile" ]]; then
+            /Library/Developer/CommandLineTools/usr/bin/SetFile -a C "$MOUNT_DIR" 2>/dev/null || true
         fi
     fi
 

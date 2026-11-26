@@ -53,6 +53,9 @@ public sealed class FpsService : IFpsService, IDisposable
     private static extern void FpsMonitor_RequestPermission();
 
     [DllImport(LibraryName)]
+    private static extern void FpsMonitor_OpenScreenCaptureSettings();
+
+    [DllImport(LibraryName)]
     private static extern void FpsMonitor_Start();
 
     [DllImport(LibraryName)]
@@ -479,6 +482,18 @@ public sealed class FpsService : IFpsService, IDisposable
         try
         {
             FpsMonitor_RequestPermission();
+        }
+        catch
+        {
+            // Ignore
+        }
+    }
+
+    public static void OpenScreenCaptureSettings()
+    {
+        try
+        {
+            FpsMonitor_OpenScreenCaptureSettings();
         }
         catch
         {
