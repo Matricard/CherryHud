@@ -56,7 +56,7 @@ public class UpdateServiceTests
         }
 
         Assert.False(info.HasError, info.ErrorMessage);
-        Assert.Equal("1.1.0", info.CurrentVersion); // bump numbering décision Muse (était 1.0.2)
+        Assert.StartsWith("1.2.0", info.CurrentVersion); // bump 1.2.0-alpha sur feature/0.3.0 (F3)
         Assert.NotNull(info.LatestVersion);
         Assert.False(info.IsUpdateAvailable);
     }

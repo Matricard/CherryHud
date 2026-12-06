@@ -108,4 +108,8 @@ public class AppSettings
 
     public bool AutoCheckUpdates { get; set; } = true;
     public string GitHubRepo { get; set; } = "Matricard/CherryHud";
+
+    // F3: temperature alert rules (persisted, versioned via ConfigStore migrations).
+    // Empty by default: no alert until the user configures one.
+    public List<AlertRule> AlertRules { get; set; } = new();
 }
