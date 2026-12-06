@@ -42,6 +42,20 @@ if [[ -z "$VERSION" ]]; then
     fi
 fi
 
+# --- R-A2 volet ① : garde-fou SemVer pur + création du tag git (décision Muse, v1.1.0) ---
+# Placé APRÈS la résolution de VERSION (args ou csproj) pour couvrir les deux chemins.
+TAG="v${VERSION}"
+if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "ERREUR: tag invalide '$TAG' — format attendu vMAJOR.MINOR.PATCH" >&2
+    exit 1
+fi
+if ! git -C "$REPO_ROOT" rev-parse "$TAG" >/dev/null 2>&1; then
+    git -C "$REPO_ROOT" tag -a "$TAG" -m "Release $TAG"
+    echo "Tag $TAG créé."
+else
+    echo "Tag $TAG existe déjà — pas de recréation."
+fi
+
 echo "============================================================"
 echo "🍒 Building CherryHud Release v${VERSION} (${ARCH})"
 echo "============================================================"

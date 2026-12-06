@@ -162,6 +162,9 @@ public class MetricsPermissionTests
 
         var exception = Record.Exception(() => vm.OpenSystemSettings());
         Assert.Null(exception);
-        Assert.True(fps.RequestPermissionCalled);
+        // Fix anti-pattern permission : OpenSystemSettings n'appelle plus
+        // RequestPermission (le prompt natif est dans le bouton dédié).
+        // Elle ouvre le panneau via FpsService.OpenScreenCaptureSettings().
+        Assert.False(fps.RequestPermissionCalled);
     }
 }

@@ -988,57 +988,20 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     public void OpenSystemSettings()
     {
-        try
-        {
-            _fpsService.RequestPermission();
-        }
-        catch
-        {
-            // Ignore
-        }
-
+        // Guide l'utilisateur vers le panneau des permissions capture d'écran.
+        // UN seul chemin, aucune cascade : les 4 Process.Start redondants
+        // (et le RequestPermission qui redéclenchait un prompt natif) sont retirés.
+        // Le prompt officiel est déclenché par RequestPermission (bouton dédié),
+        // pas par cette méthode.
         try
         {
             FpsService.OpenScreenCaptureSettings();
         }
         catch
         {
-            // Ignore
-        }
-
-        try
-        {
-            Process.Start("/usr/bin/open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
-        }
-        catch
-        {
-            try
-            {
-                Process.Start("open", "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
-            }
-            catch
-            {
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = "open",
-                        Arguments = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-                        UseShellExecute = true
-                    });
-                }
-                catch
-                {
-                    try
-                    {
-                        Process.Start("open", "-b com.apple.systempreferences");
-                    }
-                    catch
-                    {
-                        // Fallback ignore
-                    }
-                }
-            }
+            // Fallback minimal : ouverture générique des Réglages (jamais de cascade).
+            try { Process.Start("open", "x-apple.systempreferences:"); }
+            catch { /* l'utilisateur ouvre Réglages manuellement */ }
         }
     }
 

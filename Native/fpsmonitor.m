@@ -924,16 +924,9 @@ void FpsMonitor_CheckPermission(void) {
 
 void FpsMonitor_RequestPermission(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
+        // Seul appel officiel Apple pour ScreenCaptureKit — UN seul prompt macOS.
+        // (L'appel SCShareableContent redondant déclenchait un SECOND prompt.)
         CGRequestScreenCaptureAccess();
-        if (@available(macOS 12.3, *)) {
-            [SCShareableContent getShareableContentExcludingDesktopWindows:YES
-                                                      onScreenWindowsOnly:YES
-                                                        completionHandler:^(SCShareableContent * _Nullable content, NSError * _Nullable error) {
-                if (!error && content != nil) {
-                    s_hasPermission = YES;
-                }
-            }];
-        }
     });
 }
 

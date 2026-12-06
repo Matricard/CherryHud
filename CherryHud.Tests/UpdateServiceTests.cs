@@ -56,7 +56,7 @@ public class UpdateServiceTests
         }
 
         Assert.False(info.HasError, info.ErrorMessage);
-        Assert.Equal("1.0.2", info.CurrentVersion);
+        Assert.Equal("1.1.0", info.CurrentVersion); // bump numbering décision Muse (était 1.0.2)
         Assert.NotNull(info.LatestVersion);
         Assert.False(info.IsUpdateAvailable);
     }
@@ -133,5 +133,32 @@ public class UpdateServiceTests
         {
             UpdateService.UpdateAvailabilityChanged -= handler;
         }
+    }
+
+    // --- T11 (extensions, décision Muse numbering v1.1.0) ---
+
+    [Theory]
+    [InlineData("Release-v1.0.2", "1.0.2")]
+    [InlineData("v1.1.0", "1.1.0")]
+    public void CleanVersionString_FormatsTagsRelease(string tag, string expected)
+    {
+        Assert.Equal(expected, UpdateService.CleanVersionString(tag));
+    }
+
+    [Theory]
+    [InlineData("latest")]
+    [InlineData("snapshot")]
+    public void CleanVersionString_TagInvalide_JamaisException(string tag)
+    {
+        var result = UpdateService.CleanVersionString(tag);
+        Assert.True(string.IsNullOrEmpty(result) || result == tag);
+    }
+
+    [Fact]
+    public void IsNewerVersion_Retrogradation_JamaisProposee()
+    {
+        // Preuve de la décision numbering : "0.2.0" après 1.0.2 ne doit jamais être proposé.
+        Assert.False(UpdateService.IsNewerVersion("0.2.0", "1.0.2"));
+        Assert.True(UpdateService.IsNewerVersion("1.1.0", "1.0.2"));
     }
 }
