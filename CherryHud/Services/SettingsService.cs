@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Text.Json;
 
 namespace CherryHud.Services;
 
@@ -11,71 +9,31 @@ public interface ISettingsService
     event EventHandler<AppSettings>? SettingsChanged;
 }
 
+/// <summary>
+/// Facade retro-compatible au-dessus de ConfigStore (F8).
+/// Le vrai travail (migrations, atomicite, degradation) vit dans ConfigStore.
+/// </summary>
 public class SettingsService : ISettingsService
 {
-    private static readonly string SettingsDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "CherryHud");
+    private readonly ConfigStore _store;
 
-    private static readonly string SettingsPath = Path.Combine(SettingsDir, "settings.json");
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true
-    };
-
-    public AppSettings Current { get; private set; }
+    public AppSettings Current => _store.Current;
 
     public event EventHandler<AppSettings>? SettingsChanged;
 
-    public SettingsService()
+    public SettingsService() : this(new ConfigStore())
     {
-        Current = Load();
     }
 
-    private static AppSettings Load()
+    /// <summary>Constructeur testable (repertoire injecte via ConfigStore).</summary>
+    public SettingsService(ConfigStore store)
     {
-        try
-        {
-            if (File.Exists(SettingsPath))
-            {
-                string json = File.ReadAllText(SettingsPath);
-                var loaded = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
-                if (loaded != null)
-                {
-                    return loaded;
-                }
-            }
-        }
-        catch
-        {
-            // Fallback to defaults
-        }
-
-        var defaultSettings = new AppSettings();
-        if (!FpsService.IsLaptop())
-        {
-            defaultSettings.ShowBattery = false;
-        }
-        return defaultSettings;
+        _store = store;
+        _store.ConfigChanged += (_, s) => SettingsChanged?.Invoke(this, s);
     }
 
     public void Save()
     {
-        try
-        {
-            if (!Directory.Exists(SettingsDir))
-            {
-                Directory.CreateDirectory(SettingsDir);
-            }
-
-            string json = JsonSerializer.Serialize(Current, JsonOptions);
-            File.WriteAllText(SettingsPath, json);
-            SettingsChanged?.Invoke(this, Current);
-        }
-        catch
-        {
-            // Ignore write errors gracefully
-        }
+        _store.Save();
     }
 }

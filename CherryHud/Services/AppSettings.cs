@@ -22,6 +22,8 @@ public enum OverlayTheme
 
 public class AppSettings
 {
+    /// <summary>Version du schema de la config. Absent dans les fichiers v1 -> traite comme v1 implicite.</summary>
+    public int SchemaVersion { get; set; } = ConfigSchema.CurrentVersion;
     public AppLanguage Language { get; set; } = AppLanguage.English;
     public bool AutoGameMode { get; set; } = true;
     public List<string> AutoModeBlacklist { get; set; } = new();
