@@ -179,7 +179,7 @@ chmod +x "$APP_BUNDLE/Contents/MacOS/CherryHud"
 
 # Code sign for macOS Apple Silicon Gatekeeper
 # Prefer stable Apple Development / Developer ID certificate from Keychain to preserve TCC permissions (Screen Recording, etc.) across updates!
-SIGN_IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -E "Apple Development|Developer ID Application" | head -n 1 | sed -e 's/.*"\(.*\)".*/\1/')
+SIGN_IDENTITY=$( { security find-identity -v -p codesigning 2>/dev/null || true; } | { grep -E "Apple Development|Developer ID Application" || true; } | { head -n 1 || true; } | { sed -e 's/.*"\(.*\".*/\1/' || true; })
 ENTITLEMENTS_FILE="$REPO_ROOT/CherryHud/entitlements.plist"
 
 if [[ -n "$SIGN_IDENTITY" ]]; then
